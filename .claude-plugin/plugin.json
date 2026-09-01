@@ -1,0 +1,25 @@
+{
+  "name": "trackee-skills",
+  "version": "1.0.0",
+  "description": "Trackee agent skills for AI visibility and SEO tracking via REST API and MCP.",
+  "homepage": "https://trackee.dev",
+  "repository": "https://github.com/trackee-API/skills",
+  "license": "MIT",
+  "skills": [
+    "./skills/trackee-api",
+    "./skills/check-ai-visibility",
+    "./skills/audit-ai-mentions",
+    "./skills/track-brand-visibility",
+    "./skills/keyword-seo-research"
+  ],
+  "keywords": [
+    "trackee",
+    "ai-visibility",
+    "seo",
+    "chatgpt",
+    "generative-engine-optimization",
+    "rank-tracking",
+    "mcp",
+    "api"
+  ]
+}

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Trackee API"
+  short_description: "Route Trackee MCP, REST, curl, and OpenAPI AI-visibility and SEO tasks."

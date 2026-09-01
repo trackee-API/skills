@@ -1,0 +1,3 @@
+interface:
+  display_name: "Audit AI Mentions"
+  short_description: "Read the real AI answers that name a brand and the sources AI cites about it."

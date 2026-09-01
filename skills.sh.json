@@ -1,0 +1,35 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "AI Visibility",
+      "description": "Skills for checking whether AI models mention a brand and reading what they say.",
+      "skills": [
+        "check-ai-visibility",
+        "audit-ai-mentions"
+      ]
+    },
+    {
+      "title": "Monitoring",
+      "description": "Skills for saving brands, scheduling recurring scans, and pulling alerts and recommendations.",
+      "skills": [
+        "track-brand-visibility"
+      ]
+    },
+    {
+      "title": "SEO Research",
+      "description": "Skills for keyword, competitor, ranking, backlink, and on-page research.",
+      "skills": [
+        "keyword-seo-research"
+      ]
+    },
+    {
+      "title": "Developer Workflows",
+      "description": "Skills for Trackee API routing, REST examples, credits, and MCP usage.",
+      "skills": [
+        "trackee-api"
+      ]
+    }
+  ]
+}
