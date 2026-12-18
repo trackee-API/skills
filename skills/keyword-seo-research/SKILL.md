@@ -103,6 +103,10 @@ curl -s -X POST "https://api.trackee.dev/v1/audit" \
 
 ## Common Pitfalls
 
+- Use a language name such as `English`. Keyword ideas support `suggestions` (default), `related` and `ideas`.
+- Google keyword volume reports advertiser competition in `competition_index`. Organic difficulty is a separate metric.
+- Backlinks include subdomains by default. Send `include_subdomains: false` to exclude them.
+
 - `get_keyword_volume` has a 20-credit floor per call, so batch keywords rather than calling it once per term.
 - AI search volume and Google search volume are different signals. Do not present them as the same number.
 - `get_audit` takes a full page URL, not a bare domain.

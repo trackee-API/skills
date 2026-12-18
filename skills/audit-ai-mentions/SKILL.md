@@ -52,10 +52,16 @@ curl -s -X POST "https://api.trackee.dev/v1/citations" \
   -d '{ "brand": "Ramp", "domain": "ramp.com", "group_by": "pages" }'
 ```
 
+## Markets
+
+Use `platform: "google"` for AI Overviews (default) or `"chat_gpt"` for ChatGPT. Omitting both country and language selects US English. Supply `location` or `language` alone to select the first supported match. When sending both, use a supported pair. Answer language can differ. Mentions accept up to 100 results, citations up to 10. History has no limit parameter.
+
 ## Reading the Result
 
+Read these fields inside `data`.
+
 - Mentions: `mentions[]` has the `question`, the `answer`, and a `sources[]` list per answer. `total_mentions` is the count found.
-- Citations: `citations[]` is ranked by `mentions`, each with a `share` of total citations. `group_by` echoes `domains` or `pages`.
+- Citations: `citations[]` is ranked by `mentions`, each with a `share` of the whole corpus and `share_of_returned` for just the returned sources. `group_by` echoes `domains` or `pages`.
 
 ## Mentions vs Citations
 
