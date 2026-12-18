@@ -1,8 +1,8 @@
 # Trackee Skills
 
-Workflow-first skills for AI agents using [Trackee](https://trackee.dev) to track AI visibility and SEO: whether ChatGPT, Claude, Gemini, and Perplexity mention a brand, Google rankings and AI Overviews, the sources AI cites, keywords, competitors, backlinks, and on-page audits.
+Workflow-first skills for AI agents using [Trackee](https://trackee.dev) to track AI visibility and SEO: whether ChatGPT, Claude, Gemini, Perplexity and Grok mention a brand, Google rankings and AI Overviews, the sources AI cites, keywords, competitors, backlinks, and on-page audits.
 
-The skills work standalone against the Trackee REST API. All you need is a `TRACKEE_API_KEY`. No MCP server, no SDK, no CLI. If your agent also has the Trackee MCP configured, the skills can use those tools instead, but MCP is entirely optional.
+The skills work standalone against the Trackee REST API. All you need is a `TRACKEE_API_KEY`. MCP and SDKs are optional. If your agent also has the Trackee MCP configured, the skills can use those tools instead, but MCP is entirely optional.
 
 ## Install All Trackee Skills
 
@@ -62,11 +62,7 @@ The skills do not require MCP. If you prefer a tool-calling client, Trackee also
 }
 ```
 
-If your client cannot send custom headers, append the key to the URL instead:
-
-```text
-https://mcp.trackee.dev/mcp?access_key=YOUR_TRACKEE_ACCESS_KEY
-```
+For clients with OAuth support, sign in and select an organization. Keep keys out of URLs and shared configuration.
 
 There is nothing to install and nothing to run locally. See the [MCP guide](https://trackee.dev/docs/ai/mcp) for client-specific setup.
 
@@ -116,9 +112,13 @@ Use `trackee-api` as the shared routing and hard-rules layer. The workflow skill
 
 1. Treat `https://api.trackee.dev/documentation/json` as the REST source of truth.
 2. Workflow first, API second.
-3. REST is the default and works on its own. Use the Trackee MCP tools only if a client already has them configured. There is no SDK.
+3. REST is the default and works on its own. Use the Trackee MCP tools only if a client already has them configured. For application code, see the official [Node SDK](https://github.com/trackee-API/trackee-node) and [Python SDK](https://github.com/trackee-API/trackee-python).
 4. Do not invent fields, engines, or response shapes. Discover them from Trackee tools or OpenAPI.
 5. Every priced call spends credits. State the cost before running large batches, and prefer the free reads (recommendations, alerts) when they answer the question.
 6. Instant endpoints (visibility, rank, mentions, keywords) answer one-off questions. Brands and trackers build the history that alerts and recommendations depend on.
 7. Pass a `brandId` on visibility checks when you want the result saved to a brand's history.
 8. Never print or commit the access key.
+
+## Check examples
+
+Run `python3 tests/check_examples.py /path/to/openapi.json` from the repository root. The check reads a local contract and sends no requests.
