@@ -2,7 +2,7 @@
 
 Workflow-first skills for AI agents using [Trackee](https://trackee.dev) to track AI visibility and SEO: whether ChatGPT, Claude, Gemini, and Perplexity mention a brand, Google rankings and AI Overviews, the sources AI cites, keywords, competitors, backlinks, and on-page audits.
 
-The skills work standalone against the Trackee REST API. All you need is a `TRACKEE_API_KEY`. No MCP server, no SDK, no CLI. If your agent also has the Trackee MCP configured, the skills can use those tools instead, but MCP is entirely optional.
+The skills work standalone against the Trackee REST API. All you need is a `TRACKEE_API_KEY`. No MCP server, SDK, or CLI required. If your agent also has the Trackee MCP configured, the skills can use those tools instead, but MCP is entirely optional.
 
 ## Install All Trackee Skills
 
@@ -116,7 +116,7 @@ Use `trackee-api` as the shared routing and hard-rules layer. The workflow skill
 
 1. Treat `https://api.trackee.dev/documentation/json` as the REST source of truth.
 2. Workflow first, API second.
-3. REST is the default and works on its own. Use the Trackee MCP tools only if a client already has them configured. There is no SDK.
+3. REST is the default and works on its own. Use the Trackee MCP tools only if a client already has them configured. Official Node.js and Python SDKs exist, but the skills do not need them.
 4. Do not invent fields, engines, or response shapes. Discover them from Trackee tools or OpenAPI.
 5. Every priced call spends credits. State the cost before running large batches, and prefer the free reads (recommendations, alerts) when they answer the question.
 6. Instant endpoints (visibility, rank, mentions, keywords) answer one-off questions. Brands and trackers build the history that alerts and recommendations depend on.

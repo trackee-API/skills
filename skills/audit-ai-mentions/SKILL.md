@@ -13,7 +13,7 @@ Go past "are we mentioned" to "what exactly does AI say, and which sources drive
 - Sources AI cites about the brand: `get_citations` (`POST /v1/citations`).
 - Month-by-month trend: `get_mentions_history`.
 
-Each of these costs 35 credits per call, so scope the request before running it.
+Each of these costs 2 credits per call. `get_mentions` returns 20 results by default and up to 50 with `limit`.
 
 ## Workflow
 
@@ -67,4 +67,4 @@ curl -s -X POST "https://api.trackee.dev/v1/citations" \
 
 - Do not skip `domain` for common-word brand names; results get noisy without it.
 - Do not treat a single run as the whole story. Use `get_mentions_history` for the trend.
-- These calls are the priciest reads at 35 credits each. Confirm scope before batching many brands.
+- These calls cost 2 credits each, twice a normal lookup. Confirm scope before batching many brands.

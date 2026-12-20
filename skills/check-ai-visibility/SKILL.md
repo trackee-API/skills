@@ -18,12 +18,12 @@ Three questions map to three calls:
 ## Workflow
 
 1. Get the brand name and the prompt a buyer would actually ask. If the user gives a topic, phrase it as a natural question.
-2. Choose engines. Default to all four (`chatgpt`, `claude`, `gemini`, `perplexity`) unless the user names one.
+2. Choose engines. Default to all four (`chatgpt`, `claude`, `gemini`, `perplexity`) unless the user names one. `grok` is also available.
 3. To compare against rivals, pass `competitors` so the response includes share of voice.
 4. Pass `brandId` only when the result should be saved to a tracked brand's history.
 5. Run `get_visibility`. Report per-engine mention (yes/no), position when mentioned, coverage, and share of voice.
 6. If the user wants the wording, run `run_prompt` and quote the relevant lines plus cited sources.
-7. Note the credit cost: 3 credits per engine, plus 1 per engine if `sentiment` is on.
+7. Note the credit cost: 1 credit per prompt on any mix of the four default engines, plus 1 if `grok` is included and plus 2 with web search. Sentiment is included. Narrowing the four engines does not lower the cost.
 
 ## Payload Shape
 
@@ -88,6 +88,8 @@ curl -s -X POST "https://api.trackee.dev/v1/rank" \
   -d '{ "keyword": "best running shoes", "domain": "nike.com" }'
 ```
 
+To check up to 3 keywords for the same 1 credit, send `keywords` instead of `keyword` and read `results[]`.
+
 ## Reading the Result
 
 - `results[]` has one entry per engine with `mentioned` and, when listed, `position`.
@@ -97,6 +99,6 @@ curl -s -X POST "https://api.trackee.dev/v1/rank" \
 ## Common Pitfalls
 
 - Do not test a brand name as the prompt. Use the buyer question the brand wants to win.
-- Do not invent engines. Only `chatgpt`, `claude`, `gemini`, `perplexity` are valid.
+- Do not invent engines. Only `chatgpt`, `claude`, `gemini`, `perplexity`, `grok` are valid.
 - A single check is a snapshot in time. For trends, use `track-brand-visibility` to schedule it.
 - Share of voice is null without `competitors` in the request.

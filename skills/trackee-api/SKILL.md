@@ -1,13 +1,13 @@
 ---
 name: trackee-api
-description: Route raw Trackee MCP, REST API, curl, and OpenAPI work. Use when the user asks for Trackee API docs, trackee.dev, trackee-mcp, curl examples, REST API examples, OpenAPI paths, endpoint schemas, auth, credit costs, or low-level tool routing. Trackee has no SDK. For concrete workflows, prefer the focused Trackee skills for AI visibility, mentions and citations, brand tracking, and keyword and SEO research.
+description: Route raw Trackee MCP, REST API, curl, and OpenAPI work. Use when the user asks for Trackee API docs, trackee.dev, trackee-mcp, curl examples, REST API examples, OpenAPI paths, endpoint schemas, auth, credit costs, or low-level tool routing. Official Node.js and Python SDKs exist, but curl needs no install. For concrete workflows, prefer the focused Trackee skills for AI visibility, mentions and citations, brand tracking, and keyword and SEO research.
 ---
 
 # Trackee API
 
 ## Overview
 
-Use this as the shared Trackee routing layer. The default path is the REST API with `curl`, which needs nothing beyond a `TRACKEE_API_KEY`. MCP is optional: if the client already has the Trackee MCP tools configured, use them; if not, REST covers every capability on its own. Trackee does not ship an SDK, so do not suggest installing one.
+Use this as the shared Trackee routing layer. The default path is the REST API with `curl`, which needs nothing beyond a `TRACKEE_API_KEY`. MCP is optional: if the client already has the Trackee MCP tools configured, use them; if not, REST covers every capability on its own. If the project is already Node.js or Python, the official SDKs (`@trackee/node` on npm, docs at `https://trackee.dev/docs/ai/sdks/node` and `https://trackee.dev/docs/ai/sdks/python`) are an alternative to raw HTTP.
 
 Do not build or suggest a separate CLI unless the user explicitly asks for terminal-first batch workflows.
 
@@ -66,19 +66,21 @@ Use `https://api.trackee.dev/documentation/json` as the REST source of truth. If
 
 Every priced call spends credits. State the cost before large batches, and prefer free reads when they answer the question.
 
-- AI visibility: 3 credits per engine, plus 1 per engine when `sentiment` is on.
-- Run prompt: 3 credits per engine.
-- Google rank: 1 credit per keyword.
-- AI mentions, mentions history, citations: 35 credits each (they hit the AI mentions dataset).
-- Keyword volume: 1 credit per keyword, with a 20-credit floor per call.
-- AI keyword volume: 2 credits per keyword. Keyword ideas: 3 credits.
-- Competitors: 5. Domain overview: 5. Backlinks: 8. Ranked keywords: 10. On-page audit: 2.
-- Bulk scan: 5 credits per check (prompts times engines), plus 1 per check with sentiment.
+Credits are whole numbers and most calls cost 1.
+
+- AI visibility and run prompt: 1 credit per prompt on any mix of ChatGPT, Claude, Gemini, and Perplexity. Including Grok adds 1 and web search adds 2. Sentiment is included.
+- Google rank: 1 credit per call, for up to 3 keywords. Send them together in `keywords`.
+- AI mentions, mentions history, citations: 2 credits each.
+- Keyword volume: 2 credits per call, for up to 100 keywords.
+- AI keyword volume: 1 credit per call, for up to 100 keywords.
+- Keyword ideas, competitors, domain overview, backlinks, ranked keywords, on-page audit: 1 credit each.
+- Bulk scan: 1 credit per 4 answers (prompts times engines), rounded up. With web search it is 3 credits per 4 answers. Sentiment is included.
+- Saved brands are limited by plan: 1 on Free and Starter, 15 on Standard, 150 on Pro. `create_brand` returns 403 at the limit.
 - Free: `get_recommendations`, `get_alerts`, `get_snapshots`, `get_brand_*`, and managing brands and trackers. Scheduled tracker runs spend visibility credits when they fire.
 
 ## Hard Rules
 
-- Engines are `chatgpt`, `claude`, `gemini`, `perplexity`. Do not invent others.
+- Engines are `chatgpt`, `claude`, `gemini`, `perplexity`, `grok`. Do not invent others. Bulk scans support only `chatgpt`, `claude`, and `gemini`.
 - Pass a `brandId` on `get_visibility` when the result should be saved to a brand's history; omit it for a one-off check.
 - Recommendations and alerts read stored history. They only return useful data after visibility checks or a tracker have run for that brand.
 - `get_mentions` and `get_citations` accept a `domain` alongside the brand. Include it to disambiguate common brand names.

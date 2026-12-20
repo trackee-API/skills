@@ -69,7 +69,7 @@ curl -s -X POST "https://api.trackee.dev/v1/scans" \
   -d '{
     "brand": "Notion",
     "prompts": ["best note-taking app", "best wiki for teams"],
-    "engines": ["chatgpt", "claude", "gemini", "perplexity"]
+    "engines": ["chatgpt", "claude", "gemini"]
   }'
 ```
 
@@ -80,11 +80,11 @@ curl -s "https://api.trackee.dev/v1/scans/SCAN_ID" \
   -H "x-access-key: $TRACKEE_API_KEY"
 ```
 
-A scan costs 5 credits per check (prompts times engines), plus 1 per check with sentiment. Managing brands, trackers, alerts, and recommendations is free; scheduled tracker runs spend visibility credits when they fire.
+A scan costs 1 credit per 4 answers (prompts times engines), rounded up, or 3 credits per 4 answers with web search. Sentiment is included. A tracker run costs 1 credit per prompt on any mix of ChatGPT, Claude, Gemini, and Perplexity, or 2 with Grok. Managing brands, trackers, alerts, and recommendations is free; scheduled tracker runs spend visibility credits when they fire.
 
 ## Agencies and Many Brands
 
-Each brand is its own tracked workspace. For an agency managing many clients, create one brand per client, schedule a tracker on each, and read alerts and recommendations per `brandId`. The same pattern is available with no code in the [dashboard](https://trackee.dev/dashboard/track/brands).
+Each brand is its own tracked workspace. For an agency managing many clients, create one brand per client (15 on Standard, 150 on Pro), schedule a tracker on each, and read alerts and recommendations per `brandId`. The same pattern is available with no code in the [dashboard](https://trackee.dev/dashboard/track/brands).
 
 ## Common Pitfalls
 

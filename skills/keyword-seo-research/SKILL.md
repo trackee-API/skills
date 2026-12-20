@@ -11,14 +11,14 @@ The classic-SEO side of Trackee: keyword demand, competitors, rankings, links, a
 
 Pick the call that matches the question:
 
-- Search volume for known keywords: `get_keyword_volume` (`POST /v1/keywords`). 1 credit per keyword, 20-credit floor per call.
-- AI search demand for keywords: `get_ai_keyword_volume` (`POST /v1/ai-keyword-volume`). 2 credits per keyword.
-- Expand a seed into ideas: `get_keyword_ideas` (`POST /v1/keyword-ideas`). 3 credits.
-- Who ranks for terms: `get_competitors` (`POST /v1/competitors`). 5 credits.
-- What a domain ranks for: `get_ranked_keywords` (`POST /v1/ranked-keywords`). 10 credits.
-- A domain's organic footprint: `get_domain_overview` (`POST /v1/domain-overview`). 5 credits.
-- A domain's backlinks: `get_backlinks` (`POST /v1/backlinks`). 8 credits.
-- On-page issues for a URL: `get_audit` (`POST /v1/audit`). 2 credits.
+- Search volume for known keywords: `get_keyword_volume` (`POST /v1/keywords`). 2 credits per call, for up to 100 keywords.
+- AI search demand for keywords: `get_ai_keyword_volume` (`POST /v1/ai-keyword-volume`). 1 credit per call, for up to 100 keywords.
+- Expand a seed into ideas: `get_keyword_ideas` (`POST /v1/keyword-ideas`). 1 credit.
+- Who ranks for terms: `get_competitors` (`POST /v1/competitors`). 1 credit.
+- What a domain ranks for: `get_ranked_keywords` (`POST /v1/ranked-keywords`). 1 credit.
+- A domain's organic footprint: `get_domain_overview` (`POST /v1/domain-overview`). 1 credit.
+- A domain's backlinks: `get_backlinks` (`POST /v1/backlinks`). 1 credit.
+- On-page issues for a URL: `get_audit` (`POST /v1/audit`). 1 credit.
 
 ## Workflow
 
@@ -103,7 +103,7 @@ curl -s -X POST "https://api.trackee.dev/v1/audit" \
 
 ## Common Pitfalls
 
-- `get_keyword_volume` has a 20-credit floor per call, so batch keywords rather than calling it once per term.
+- `get_keyword_volume` costs 2 credits per call for up to 100 keywords, so batch keywords rather than calling it once per term.
 - AI search volume and Google search volume are different signals. Do not present them as the same number.
 - `get_audit` takes a full page URL, not a bare domain.
 - Do not invent metrics. If a field is missing, say so instead of estimating.
