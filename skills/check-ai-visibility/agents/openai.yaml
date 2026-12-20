@@ -1,3 +1,3 @@
 interface:
   display_name: "Check AI Visibility"
-  short_description: "Check if ChatGPT, Claude, Gemini, and Perplexity mention a brand, plus Google rank and AI Overviews."
+  short_description: "Check if ChatGPT, Claude, Gemini, Perplexity and Grok mention a brand, plus Google rank and AI Overviews."
