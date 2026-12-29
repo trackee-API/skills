@@ -57,18 +57,18 @@ Use `https://api.trackee.dev/documentation/json` as the REST source of truth. If
 - AI visibility: `get_visibility` (does AI mention a brand for a prompt), `run_prompt` (raw model answers), `get_rank` (Google position + AI Overview presence).
 - AI mentions and citations: `get_mentions`, `get_mentions_history`, `get_citations`.
 - Keywords and SEO: `get_keyword_volume`, `get_ai_keyword_volume`, `get_keyword_ideas`, `get_competitors`, `get_ranked_keywords`, `get_domain_overview`, `get_backlinks`, `get_audit`.
-- Brands: `list_brands`, `create_brand`, `get_brand`, `update_brand`, `delete_brand`, `get_brand_overview`, `get_brand_timeline`, `get_snapshots`.
-- Models and saved prompts: `list_models`, `create_prompt`, `list_prompts`, `list_answers`, `get_answer`.
+- Brands: `list_brands`, `create_brand`, `get_brand`, `update_brand`, `delete_brand`.
+- Models and saved prompts: `list_models`, `create_prompt`, `list_prompts`, `get_prompt`, `update_prompt`, `delete_prompt`, `list_prompt_history`, `list_answers`, `get_answer`.
 - Reports: `create_report`, `list_reports`, `get_report`, `update_report`, `delete_report`, `run_report`, `list_report_runs`, `get_report_run`.
-- Stored changes and recommendations: `get_alerts`, `get_recommendations`.
-- Bulk scans: `create_scan`, `get_scan`, `list_scans`.
+- Report prompts and recommendations: `add_report_prompt`, `get_report_overview`. Read recommendations in `data.selected.alerts`. Use `retry_report_settlement` only with approval for a blocked charge.
+- Setup: `get_latest_brand_discovery`, `discover_brand_setup` (1 credit for a useful result), `apply_brand_discovery`. See `track-brand-visibility` for the full workflow.
 - Account: `get_usage`.
 
 ## Credits
 
-Every priced call spends credits. State the cost before large batches, and prefer free reads when they answer the question.
+Every priced call spends credits. Confirm the cost before paid calls and recurring schedules, and prefer free reads when they answer the question.
 
-### Visibility, raw prompts, reports and scans
+### Visibility, raw prompts and reports
 
 Use `list_models` or `GET /v1/models` for free. For each selected engine, look up the override or its `default` in that engine's `modelSurcharges`. Count each prompt separately.
 
@@ -78,7 +78,7 @@ Use `list_models` or `GET /v1/models` for free. For each selected engine, look u
 
 One engine costs 1, 2 or 3 credits before search. For live calls, the four default models for ChatGPT, Claude, Gemini and Perplexity cost 3 (2 groups plus Sonnet). All five cost 4 with Grok, or 8 with search on all five. Reports support ChatGPT, Claude, Gemini and Perplexity. Perplexity requires web search in reports. With all four defaults, a report costs 5 credits per prompt if only Perplexity searches and 7 if all four search.
 
-Budget for all requested engines. Visibility checks, raw prompts and report runs charge only for successes. Check `estimatedCredits` before a report run. Scans charge up front for each prompt, even if a later check fails. Never combine different prompts into a group.
+Budget for all requested engines. Visibility checks, raw prompts and report runs charge only for successes. Check `estimatedCredits` before a report run. Never combine different prompts into a group.
 
 ### Other operations
 
@@ -88,15 +88,14 @@ Budget for all requested engines. Visibility checks, raw prompts and report runs
 - AI keyword volume: 1 credit per call, for up to 100 keywords.
 - Keyword ideas, competitors, domain overview, backlinks, ranked keywords, on-page audit: 1 credit each.
 - Saved brands are limited by plan: 1 on Free and Starter, 15 on Standard, 150 on Pro. `create_brand` returns 403 at the limit.
-- Free: `get_recommendations`, `get_alerts`, `get_snapshots`, `get_brand_*`, and managing brands, prompts and reports. Manual and scheduled report runs spend credits.
+- Free: published reports, recommendations, prompt history, answers, and managing brands, prompts and reports. Manual and scheduled report runs spend credits.
 
 ## Hard Rules
 
-- Engines are `chatgpt`, `claude`, `gemini`, `perplexity`, `grok`. Do not invent others. Bulk scans support only `chatgpt`, `claude`, and `gemini`.
-- Pass a `brandId` on `get_visibility` when the result should be saved to a brand's history; omit it for a one-off check.
-- Recommendations use saved visibility snapshots. Read report results through `get_report_run`. Scheduled reports do not trigger alert notifications.
+- Engines are `chatgpt`, `claude`, `gemini`, `perplexity`, `grok`. Do not invent others.
+- Pass a `brandId` on `get_visibility` or `run_prompt` when the result should be saved to a brand's history; omit it for a one-off check.
+- Use `promptTexts` or `promptIds` to configure a report. A null schedule keeps it manual. Check `estimatedCredits` and get approval before running. Reuse the same UUID requestKey and revision on retries. Poll `get_report_run` for the returned runId.
 - `get_mentions` and `get_citations` accept a `domain` alongside the brand. Include it to disambiguate common brand names.
-- Bulk scans are asynchronous: `create_scan` returns an id with status `pending`; poll `get_scan` until `done` is true.
 - Do not invent response fields. Discover them from Trackee tools or the OpenAPI spec.
 
 ## Common REST Endpoints
@@ -108,15 +107,15 @@ Budget for all requested engines. Visibility checks, raw prompts and report runs
 - `POST /v1/mentions`, `POST /v1/citations`
 - `POST /v1/keywords`, `POST /v1/ai-keyword-volume`, `POST /v1/keyword-ideas`
 - `POST /v1/competitors`, `POST /v1/ranked-keywords`, `POST /v1/domain-overview`, `POST /v1/backlinks`, `POST /v1/audit`
-- `GET/POST /v1/brands`, `GET /v1/snapshots`
+- `GET/POST /v1/brands`
 - `GET /v1/models`, `GET/POST /v1/prompts?brandId=...`, `GET/POST /v1/reports?brandId=...`
-- `POST /v1/reports/:id/run?brandId=...`, `GET /v1/alerts`, `POST /v1/recommendations`
-- `POST /v1/scans`, `GET /v1/scans/:id`
+- `GET /v1/reports/overview?brandId=...`, `GET /v1/prompts/history?brandId=...&includeUnanswered=true`, `GET /v1/answers?brandId=...`
+- `POST /v1/reports/:id/prompts?brandId=...`, `POST /v1/reports/:id/run?brandId=...`, `GET /v1/reports/:id/runs/:runId?brandId=...`
 - `GET /v1/usage`
 
 ## Output Standards
 
 - State which tools or API surfaces were used and what the call cost in credits.
-- Include ids (brand id, scan id, report id, run id) needed for follow-up operations.
+- Include ids (brand id, report id, run id) needed for follow-up operations.
 - Report per-engine results plainly, and call out when a brand is not mentioned.
 - Do not expose access keys or secrets.
