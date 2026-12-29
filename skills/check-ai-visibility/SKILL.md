@@ -1,6 +1,6 @@
 ---
 name: check-ai-visibility
-description: Check whether ChatGPT, Claude, Gemini, and Perplexity mention a brand for a prompt, where it ranks, and how it compares to competitors. Use when the user asks if AI recommends a brand, whether they show up in AI answers, their position or share of voice across AI engines, Google rank, or AI Overview presence for a keyword.
+description: Check whether ChatGPT, Claude, Gemini, Perplexity and Grok mention a brand for a prompt, where it ranks, and how it compares to competitors. Use when the user asks if AI recommends a brand, whether they show up in AI answers, their position or share of voice across AI engines, Google rank, or AI Overview presence for a keyword.
 ---
 
 # Check AI Visibility
@@ -18,12 +18,12 @@ Three questions map to three calls:
 ## Workflow
 
 1. Get the brand name and the prompt a buyer would actually ask. If the user gives a topic, phrase it as a natural question.
-2. Choose engines. Default to all four (`chatgpt`, `claude`, `gemini`, `perplexity`) unless the user names one. `grok` is also available.
+2. Choose the requested engines. Omitting `engines` defaults to `chatgpt` only. Check `list_models` for current defaults and `modelSurcharges` before estimating. Set `models` for overrides.
 3. To compare against rivals, pass `competitors` so the response includes share of voice.
 4. Pass `brandId` only when the result should be saved to a tracked brand's history.
 5. Run `get_visibility`. Report per-engine mention (yes/no), position when mentioned, coverage, and share of voice.
-6. If the user wants the wording, run `run_prompt` and quote the relevant lines plus cited sources.
-7. Note the credit cost: 1 credit per prompt on any mix of the four default engines, plus 1 if `grok` is included and plus 2 with web search. Sentiment is included. Narrowing the four engines does not lower the cost.
+6. Reuse returned answers or saved history for quotes. Use `run_prompt` for raw answers when needed. Each new request is billed separately.
+7. Report `credits.charged`. Per prompt, count 1 per group of up to 3 successful engines, plus each model surcharge and 2 per group of up to 3 successful engines using search. Sentiment is included.
 
 ## Payload Shape
 
@@ -39,7 +39,7 @@ Three questions map to three calls:
 
 ## Curl Examples
 
-Visibility across every engine:
+All five engines with default models cost 4 credits if all succeed (2 groups, +1 Sonnet, +1 Grok). Setting `web_search` to true adds 4.
 
 ```bash
 curl -s -X POST "https://api.trackee.dev/v1/visibility" \
@@ -48,12 +48,12 @@ curl -s -X POST "https://api.trackee.dev/v1/visibility" \
   -d '{
     "brand": "Linear",
     "prompt": "best project management tool for startups",
-    "engines": ["chatgpt", "claude", "gemini", "perplexity"],
+    "engines": ["chatgpt", "claude", "gemini", "perplexity", "grok"],
     "competitors": ["Asana", "Jira"]
   }'
 ```
 
-One engine, with sentiment (acts as a per-engine rank tracker):
+Opus alone costs 3 credits including sentiment (1 base + 2 for Opus).
 
 ```bash
 curl -s -X POST "https://api.trackee.dev/v1/visibility" \
@@ -62,12 +62,13 @@ curl -s -X POST "https://api.trackee.dev/v1/visibility" \
   -d '{
     "brand": "Linear",
     "prompt": "best project management tool for startups",
-    "engines": ["chatgpt"],
+    "engines": ["claude"],
+    "models": {"claude": "claude-opus-5-5"},
     "sentiment": true
   }'
 ```
 
-See what each model says, with sources:
+The four engines below cost 3 credits with default models (2 groups + 1 for Sonnet).
 
 ```bash
 curl -s -X POST "https://api.trackee.dev/v1/prompts/run" \

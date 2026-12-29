@@ -37,7 +37,7 @@ curl -s "https://api.trackee.dev/v1/health/auth" \
   -H "x-access-key: $TRACKEE_API_KEY"
 ```
 
-Check AI visibility for a brand and prompt:
+Check visibility across four engines (3 credits with default models if all succeed).
 
 ```bash
 curl -s -X POST "https://api.trackee.dev/v1/visibility" \
@@ -58,7 +58,9 @@ Use `https://api.trackee.dev/documentation/json` as the REST source of truth. If
 - AI mentions and citations: `get_mentions`, `get_mentions_history`, `get_citations`.
 - Keywords and SEO: `get_keyword_volume`, `get_ai_keyword_volume`, `get_keyword_ideas`, `get_competitors`, `get_ranked_keywords`, `get_domain_overview`, `get_backlinks`, `get_audit`.
 - Brands: `list_brands`, `create_brand`, `get_brand`, `update_brand`, `delete_brand`, `get_brand_overview`, `get_brand_timeline`, `get_snapshots`.
-- Trackers and monitoring: `create_tracker`, `list_trackers`, `get_tracker`, `update_tracker`, `delete_tracker`, `run_tracker`, `get_alerts`, `get_recommendations`.
+- Models and saved prompts: `list_models`, `create_prompt`, `list_prompts`, `list_answers`, `get_answer`.
+- Reports: `create_report`, `list_reports`, `get_report`, `update_report`, `delete_report`, `run_report`, `list_report_runs`, `get_report_run`.
+- Stored changes and recommendations: `get_alerts`, `get_recommendations`.
 - Bulk scans: `create_scan`, `get_scan`, `list_scans`.
 - Account: `get_usage`.
 
@@ -66,23 +68,33 @@ Use `https://api.trackee.dev/documentation/json` as the REST source of truth. If
 
 Every priced call spends credits. State the cost before large batches, and prefer free reads when they answer the question.
 
-Credits are whole numbers and most calls cost 1.
+### Visibility, raw prompts, reports and scans
 
-- AI visibility and run prompt: 1 credit per prompt on any mix of ChatGPT, Claude, Gemini, and Perplexity. Including Grok adds 1 and web search adds 2. Sentiment is included.
+Use `list_models` or `GET /v1/models` for free. For each selected engine, look up the override or its `default` in that engine's `modelSurcharges`. Count each prompt separately.
+
+1. Charge 1 credit per group of up to 3 engines, rounding up.
+2. Add the surcharge for **each** selected model. Luna, Haiku, Flash, Flash-Lite and all Sonar models add 0. Sol, Sonnet, Hydrogen and Grok add 1 each. Opus and Carbon add 2 each.
+3. Add 2 credits per group of up to 3 engines using web search, rounding up separately. Sentiment is included.
+
+One engine costs 1, 2 or 3 credits before search. For live calls, the four default models for ChatGPT, Claude, Gemini and Perplexity cost 3 (2 groups plus Sonnet). All five cost 4 with Grok, or 8 with search on all five. Reports support ChatGPT, Claude, Gemini and Perplexity. Perplexity requires web search in reports. With all four defaults, a report costs 5 credits per prompt if only Perplexity searches and 7 if all four search.
+
+Budget for all requested engines. Visibility checks, raw prompts and report runs charge only for successes. Check `estimatedCredits` before a report run. Scans charge up front for each prompt, even if a later check fails. Never combine different prompts into a group.
+
+### Other operations
+
 - Google rank: 1 credit per call, for up to 3 keywords. Send them together in `keywords`.
 - AI mentions, mentions history, citations: 2 credits each.
 - Keyword volume: 2 credits per call, for up to 100 keywords.
 - AI keyword volume: 1 credit per call, for up to 100 keywords.
 - Keyword ideas, competitors, domain overview, backlinks, ranked keywords, on-page audit: 1 credit each.
-- Bulk scan: 1 credit per 4 answers (prompts times engines), rounded up. With web search it is 3 credits per 4 answers. Sentiment is included.
 - Saved brands are limited by plan: 1 on Free and Starter, 15 on Standard, 150 on Pro. `create_brand` returns 403 at the limit.
-- Free: `get_recommendations`, `get_alerts`, `get_snapshots`, `get_brand_*`, and managing brands and trackers. Scheduled tracker runs spend visibility credits when they fire.
+- Free: `get_recommendations`, `get_alerts`, `get_snapshots`, `get_brand_*`, and managing brands, prompts and reports. Manual and scheduled report runs spend credits.
 
 ## Hard Rules
 
 - Engines are `chatgpt`, `claude`, `gemini`, `perplexity`, `grok`. Do not invent others. Bulk scans support only `chatgpt`, `claude`, and `gemini`.
 - Pass a `brandId` on `get_visibility` when the result should be saved to a brand's history; omit it for a one-off check.
-- Recommendations and alerts read stored history. They only return useful data after visibility checks or a tracker have run for that brand.
+- Recommendations use saved visibility snapshots. Read report results through `get_report_run`. Scheduled reports do not trigger alert notifications.
 - `get_mentions` and `get_citations` accept a `domain` alongside the brand. Include it to disambiguate common brand names.
 - Bulk scans are asynchronous: `create_scan` returns an id with status `pending`; poll `get_scan` until `done` is true.
 - Do not invent response fields. Discover them from Trackee tools or the OpenAPI spec.
@@ -97,13 +109,14 @@ Credits are whole numbers and most calls cost 1.
 - `POST /v1/keywords`, `POST /v1/ai-keyword-volume`, `POST /v1/keyword-ideas`
 - `POST /v1/competitors`, `POST /v1/ranked-keywords`, `POST /v1/domain-overview`, `POST /v1/backlinks`, `POST /v1/audit`
 - `GET/POST /v1/brands`, `GET /v1/snapshots`
-- `GET/POST /v1/trackers`, `GET /v1/alerts`, `POST /v1/recommendations`
+- `GET /v1/models`, `GET/POST /v1/prompts?brandId=...`, `GET/POST /v1/reports?brandId=...`
+- `POST /v1/reports/:id/run?brandId=...`, `GET /v1/alerts`, `POST /v1/recommendations`
 - `POST /v1/scans`, `GET /v1/scans/:id`
 - `GET /v1/usage`
 
 ## Output Standards
 
 - State which tools or API surfaces were used and what the call cost in credits.
-- Include ids (brand id, scan id, tracker id) needed for follow-up operations.
+- Include ids (brand id, scan id, report id, run id) needed for follow-up operations.
 - Report per-engine results plainly, and call out when a brand is not mentioned.
 - Do not expose access keys or secrets.

@@ -1,6 +1,6 @@
 # Trackee Skills
 
-Workflow-first skills for AI agents using [Trackee](https://trackee.dev) to track AI visibility and SEO: whether ChatGPT, Claude, Gemini, and Perplexity mention a brand, Google rankings and AI Overviews, the sources AI cites, keywords, competitors, backlinks, and on-page audits.
+Workflow-first skills for AI agents using [Trackee](https://trackee.dev) to track AI visibility and SEO: whether ChatGPT, Claude, Gemini, Perplexity, and Grok mention a brand, Google rankings and AI Overviews, the sources AI cites, keywords, competitors, backlinks, and on-page audits.
 
 The skills work standalone against the Trackee REST API. All you need is a `TRACKEE_API_KEY`. No MCP server, SDK, or CLI required. If your agent also has the Trackee MCP configured, the skills can use those tools instead, but MCP is entirely optional.
 
@@ -79,7 +79,7 @@ Install with `--all` so users receive every skill in one command.
 | [`trackee-api`](skills/trackee-api/) | Route raw Trackee REST/curl/OpenAPI/MCP tasks and understand credits and prerequisites | Correct API plan, auth and cost guidance |
 | [`check-ai-visibility`](skills/check-ai-visibility/) | Check if AI models mention a brand for a prompt, plus Google rank and AI Overviews | Per-engine mention, position, and share of voice |
 | [`audit-ai-mentions`](skills/audit-ai-mentions/) | Read the real AI answers that name a brand and the sources AI cites | Answers, citation share, and history |
-| [`track-brand-visibility`](skills/track-brand-visibility/) | Save brands, schedule recurring scans, and pull alerts and recommendations | Brand ids, trackers, change alerts, ranked fixes |
+| [`track-brand-visibility`](skills/track-brand-visibility/) | Save brands, schedule reports, and pull alerts and recommendations | Brand ids, reports, change alerts, ranked fixes |
 | [`keyword-seo-research`](skills/keyword-seo-research/) | Research keywords, competitors, rankings, backlinks, and on-page issues | Keyword and SEO data for a domain or term |
 
 ## Example Prompts
@@ -93,7 +93,7 @@ Pull the real AI answers that mention Ramp and the domains those answers cite th
 ```
 
 ```text
-Add a brand for notion.so, schedule a daily tracker across all engines, then show me any alerts.
+Add a brand for notion.so, estimate the cost of a daily report across ChatGPT, Claude, Gemini and Perplexity with search on Perplexity, then show me the schedule.
 ```
 
 ```text
@@ -119,6 +119,6 @@ Use `trackee-api` as the shared routing and hard-rules layer. The workflow skill
 3. REST is the default and works on its own. Use the Trackee MCP tools only if a client already has them configured. Official Node.js and Python SDKs exist, but the skills do not need them.
 4. Do not invent fields, engines, or response shapes. Discover them from Trackee tools or OpenAPI.
 5. Every priced call spends credits. State the cost before running large batches, and prefer the free reads (recommendations, alerts) when they answer the question.
-6. Instant endpoints (visibility, rank, mentions, keywords) answer one-off questions. Brands and trackers build the history that alerts and recommendations depend on.
+6. Instant endpoints (visibility, rank, mentions, keywords) answer one-off questions. Scheduled reports build answer history. Recommendations use saved visibility snapshots.
 7. Pass a `brandId` on visibility checks when you want the result saved to a brand's history.
 8. Never print or commit the access key.
