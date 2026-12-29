@@ -12,7 +12,7 @@ Use a saved report for recurring checks or a bulk scan for a single batch. See `
 ## Workflow
 
 1. Reuse a saved brand or call `create_brand`. Keep `data.id` as `brandId`.
-2. Use `list_prompts` and `create_prompt` for that brand. Choose 1–10 saved prompt IDs. Check `list_models` for current model IDs and `modelSurcharges`.
+2. Use `list_prompts` and `create_prompt` for that brand. Choose 1–10 saved prompt IDs. Reports support ChatGPT, Claude, Gemini and Perplexity. Always include Perplexity in `webEngines` when selected. Check `list_models` for current model IDs and `modelSurcharges`.
 3. Estimate each prompt separately. Count 1 credit per group of up to 3 engines, add each model surcharge, then add 2 per group of up to 3 engines in `webEngines`. Round each group count up. Show the estimated spend per run and the frequency before scheduling.
 4. Save settings with `create_report`. Use a null schedule for manual runs, or daily or weekly in UTC for recurring checks. Saving and reading settings are free. Each run charges for successful engines.
 5. Before a manual run, check `data.report.estimatedCredits` with `get_report`. Send its revision and a new UUID `requestKey` to `run_report`. Reuse both on retries to prevent duplicate charges. Poll `get_report_run` with the brand, report and run IDs.
@@ -43,7 +43,7 @@ curl -s -X POST "https://api.trackee.dev/v1/prompts?brandId=BRAND_ID" \
   -d '{"text": "best note-taking app"}'
 ```
 
-This daily report at 09:00 UTC costs up to 3 credits per run (2 groups plus Sonnet). Search on all four would add 4. For manual runs only, replace `"daily"` with `null`.
+This daily report at 09:00 UTC costs up to 5 credits per run (2 groups + 1 for Sonnet + 2 for Perplexity search). Search on all four would bring the total to 7. For manual runs only, replace `"daily"` with `null`.
 
 ```bash
 curl -s -X POST "https://api.trackee.dev/v1/reports?brandId=BRAND_ID" \
@@ -58,7 +58,7 @@ curl -s -X POST "https://api.trackee.dev/v1/reports?brandId=BRAND_ID" \
       "gemini": "gemini-3.8-flash",
       "perplexity": "sonar"
     },
-    "webEngines": [],
+    "webEngines": ["perplexity"],
     "schedule": "daily",
     "time": "09:00",
     "weekday": 0

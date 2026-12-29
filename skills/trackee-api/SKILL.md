@@ -76,7 +76,7 @@ Use `list_models` or `GET /v1/models` for free. For each selected engine, look u
 2. Add the surcharge for **each** selected model. Luna, Haiku, Flash, Flash-Lite and all Sonar models add 0. Sol, Sonnet, Hydrogen and Grok add 1 each. Opus and Carbon add 2 each.
 3. Add 2 credits per group of up to 3 engines using web search, rounding up separately. Sentiment is included.
 
-One engine costs 1, 2 or 3 credits before search. The four default models for ChatGPT, Claude, Gemini and Perplexity cost 3 (2 groups plus Sonnet). All five cost 4 with Grok, or 8 with search on all five. Search on just two of the five in a report brings the total to 6.
+One engine costs 1, 2 or 3 credits before search. For live calls, the four default models for ChatGPT, Claude, Gemini and Perplexity cost 3 (2 groups plus Sonnet). All five cost 4 with Grok, or 8 with search on all five. Reports support ChatGPT, Claude, Gemini and Perplexity. Perplexity requires web search in reports. With all four defaults, a report costs 5 credits per prompt if only Perplexity searches and 7 if all four search.
 
 Budget for all requested engines. Visibility checks, raw prompts and report runs charge only for successes. Check `estimatedCredits` before a report run. Scans charge up front for each prompt, even if a later check fails. Never combine different prompts into a group.
 

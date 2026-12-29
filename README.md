@@ -93,7 +93,7 @@ Pull the real AI answers that mention Ramp and the domains those answers cite th
 ```
 
 ```text
-Add a brand for notion.so, estimate the cost of a daily report across all five engines, then show me the schedule.
+Add a brand for notion.so, estimate the cost of a daily report across ChatGPT, Claude, Gemini and Perplexity with search on Perplexity, then show me the schedule.
 ```
 
 ```text
