@@ -1,6 +1,6 @@
 ---
 name: track-brand-visibility
-description: Save a brand, schedule recurring AI visibility reports, and pull change alerts and prioritized recommendations. Use when the user wants to monitor a brand over time, set up trackers or scheduled checks, get notified when AI drops or adds a mention, run a bulk scan of many prompts, or turn stored visibility data into a to-do list.
+description: Save a brand, schedule recurring AI visibility reports, and read existing change alerts and prioritized recommendations. Use when the user wants to monitor a brand over time, schedule checks, inspect recorded changes in mentions, run a bulk scan of many prompts, or turn stored visibility data into a to-do list.
 ---
 
 # Track Brand Visibility
