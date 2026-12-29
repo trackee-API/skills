@@ -101,5 +101,5 @@ To check up to 3 keywords for the same 1 credit, send `keywords` instead of `key
 
 - Do not test a brand name as the prompt. Use the buyer question the brand wants to win.
 - Do not invent engines. Only `chatgpt`, `claude`, `gemini`, `perplexity`, `grok` are valid.
-- A single check is a snapshot in time. For trends, use `track-brand-visibility` to schedule it.
+- For trends and recommendations, use `track-brand-visibility`. Use `list_prompt_history` with `includeUnanswered: true` to find brand-linked questions, and `add_report_prompt` to track one on an existing report.
 - Share of voice is null without `competitors` in the request.

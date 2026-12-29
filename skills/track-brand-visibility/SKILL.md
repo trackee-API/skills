@@ -1,116 +1,48 @@
 ---
 name: track-brand-visibility
-description: Save a brand, schedule recurring AI visibility reports, and read existing change alerts and prioritized recommendations. Use when the user wants to monitor a brand over time, schedule checks, inspect recorded changes in mentions, run a bulk scan of many prompts, or turn stored visibility data into a to-do list.
+description: Use Trackee reports to monitor a brand, schedule daily or weekly checks, compare AI models and competitors, review recommendations, or track questions from API and MCP history.
 ---
 
-# Track Brand Visibility
+# Track brand visibility
 
-## Overview
+Use the saved results first. See `trackee-api` for authentication and credit pricing. Keep each brand separate. Pass `brandId` as a REST query parameter or MCP argument for reports, history and answers.
 
-Use a saved report for recurring checks or a bulk scan for a single batch. See `trackee-api` for authorization and pricing.
+## Find existing results
 
-## Workflow
-
-1. Reuse a saved brand or call `create_brand`. Keep `data.id` as `brandId`.
-2. Use `list_prompts` and `create_prompt` for that brand. Choose 1–10 saved prompt IDs. Reports support ChatGPT, Claude, Gemini and Perplexity. Always include Perplexity in `webEngines` when selected. Check `list_models` for current model IDs and `modelSurcharges`.
-3. Estimate each prompt separately. Count 1 credit per group of up to 3 engines, add each model surcharge, then add 2 per group of up to 3 engines in `webEngines`. Round each group count up. Show the estimated spend per run and the frequency before scheduling.
-4. Save settings with `create_report`. Use a null schedule for manual runs, or daily or weekly in UTC for recurring checks. Saving and reading settings are free. Each run charges for successful engines.
-5. Before a manual run, check `data.report.estimatedCredits` with `get_report`. Send its revision and a new UUID `requestKey` to `run_report`. Reuse both on retries to prevent duplicate charges. Poll `get_report_run` with the brand, report and run IDs.
-6. Read published answers with `list_answers` or `get_answer`. Check `get_alerts` for recorded changes and `get_recommendations` for suggestions based on stored snapshots. Reads are free.
-
-## Curl Examples
-
-Save a brand and use the returned ID in place of `BRAND_ID`.
+1. Use `list_brands` and `list_reports`. Reuse an existing brand and report whenever possible. A new brand may already have a prepared first report.
+2. Use `get_report_overview` with `reportId` for the requested report. Without it, the API selects the most recently published report. Only reports with data appear here. A null `data.selected` means no published results for this selection. Check `get_report` and `list_report_runs` before proposing a paid run.
+3. Read `data.selected.history` (up to 30 published runs, oldest first), `positions` and `alerts`. For one run, show the date, mentions out of successful answers and competitor positions. Show trends only between comparable runs. Flag partial data. An absent brand has no rank.
+4. Use `list_answers` and `get_answer` to verify recommendations. Pass up to 100 `answerIds` or `promptIds` as arrays in MCP or comma-separated UUIDs in REST. Start at page 0 and increment while `more` is true. Give the user the strongest finding, evidence and a concrete next step.
 
 ```bash
-curl -s -X POST "https://api.trackee.dev/v1/brands" \
-  -H "x-access-key: $TRACKEE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Notion",
-    "domain": "notion.so",
-    "competitors": ["Confluence", "Obsidian"],
-    "engines": ["chatgpt", "claude", "gemini", "perplexity"]
-  }'
+curl -sS "https://api.trackee.dev/v1/reports?brandId=BRAND_ID" -H "x-access-key: $TRACKEE_API_KEY"
+curl -sS "https://api.trackee.dev/v1/reports/overview?brandId=BRAND_ID&reportId=REPORT_ID" -H "x-access-key: $TRACKEE_API_KEY"
+curl -sS "https://api.trackee.dev/v1/answers?brandId=BRAND_ID&runId=RUN_ID" -H "x-access-key: $TRACKEE_API_KEY"
 ```
 
-Save a prompt for this brand. Replace `PROMPT_ID` below with the returned `data.id`.
+## Prepare a report
+
+- If needed, use `create_brand`. Check `get_latest_brand_discovery` before starting discovery. With approval, `discover_brand_setup` takes `brand_id` and costs 1 credit for a useful result. Poll the latest job. Review the profile, prompts and competitors before `apply_brand_discovery`, which replaces competitors. Set `prepareReport: true` with selected prompts to prepare the first report without scheduling or running it.
+- For a manual setup, use `create_report` with either `promptTexts` or `promptIds`. Send 1–200 distinct questions and one current model per engine from `list_models`. Reports support ChatGPT, Claude, Gemini and Perplexity. Include Perplexity in `webEngines` when selected.
+- Use `list_prompt_history` with `includeUnanswered: true` for questions used across reports, API and MCP, including unrun report prompts. Sort by `lastUsed` or `answers`. Use a non-null `historyId` with `list_answers`. To track a past question, pass its **text** to `add_report_prompt` with the target report's `id` and current `revision`. Check for duplicates and confirm any increase in recurring spend.
+
+The following configuration is free. Replace the placeholder IDs and check the model before use.
 
 ```bash
-curl -s -X POST "https://api.trackee.dev/v1/prompts?brandId=BRAND_ID" \
-  -H "x-access-key: $TRACKEE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"text": "best note-taking app"}'
+curl -sS -X POST "https://api.trackee.dev/v1/reports?brandId=BRAND_ID" \
+  -H "x-access-key: $TRACKEE_API_KEY" -H "Content-Type: application/json" \
+  -d '{"name":"CRM comparison","promptTexts":["Best CRM for small businesses?"],"models":{"chatgpt":"gpt-6-luna"},"webEngines":[],"schedule":null,"time":"09:00","weekday":1,"timeZone":"America/New_York"}'
 ```
 
-This daily report at 09:00 UTC costs up to 5 credits per run (2 groups + 1 for Sonnet + 2 for Perplexity search). Search on all four would bring the total to 7. For manual runs only, replace `"daily"` with `null`.
+## Confirm cost, schedule and run
+
+- Read `data.report.estimatedCredits` and `revision` with `get_report`. Explain the per-run cost and frequency. Get explicit approval before starting a paid run or enabling a schedule. Confirm these separately.
+- To enable recurring runs, use `update_report` with the full configuration, current revision, name and a `daily` or `weekly` schedule. Send HH:mm and weekday (Sunday is 0). Use the user's IANA time zone, default UTC. A null schedule stops recurrence. Send a full prompt selection when editing a report. On 409, refresh before retrying. Use `delete_report` with the current revision only to archive a report.
+- For an approved immediate run, pass the latest revision and a fresh UUID to `run_report`. Save the pair before sending. Reuse both for the same logical request after a timeout. Poll `get_report_run` with `id` and `runId` from `data.runId`. Wait for `complete` or `partial`. For `blocked`, check the balance and ask before using `retry_report_settlement` on the same UTC day. This retries the charge without new model calls. Report failures or review status without starting another run.
 
 ```bash
-curl -s -X POST "https://api.trackee.dev/v1/reports?brandId=BRAND_ID" \
-  -H "x-access-key: $TRACKEE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Note-taking app visibility",
-    "promptIds": ["PROMPT_ID"],
-    "models": {
-      "chatgpt": "gpt-6-luna",
-      "claude": "claude-sonnet-5-5",
-      "gemini": "gemini-3.8-flash",
-      "perplexity": "sonar"
-    },
-    "webEngines": ["perplexity"],
-    "schedule": "daily",
-    "time": "09:00",
-    "weekday": 0
-  }'
+curl -sS -X POST "https://api.trackee.dev/v1/reports/REPORT_ID/run?brandId=BRAND_ID" \
+  -H "x-access-key: $TRACKEE_API_KEY" -H "Content-Type: application/json" \
+  -d '{"revision":1,"requestKey":"REQUEST_UUID"}'
+curl -sS "https://api.trackee.dev/v1/reports/REPORT_ID/runs/RUN_ID?brandId=BRAND_ID" -H "x-access-key: $TRACKEE_API_KEY"
 ```
-
-Check `data.estimatedCredits` in the creation response. Use the returned `data.id` as `REPORT_ID` for a free settings check.
-
-```bash
-curl -s "https://api.trackee.dev/v1/reports/REPORT_ID?brandId=BRAND_ID" \
-  -H "x-access-key: $TRACKEE_API_KEY"
-```
-
-Read change alerts and recommendations (both free):
-
-```bash
-curl -s "https://api.trackee.dev/v1/alerts?brand_id=BRAND_ID" \
-  -H "x-access-key: $TRACKEE_API_KEY"
-
-curl -s -X POST "https://api.trackee.dev/v1/recommendations" \
-  -H "x-access-key: $TRACKEE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{ "brandId": "BRAND_ID" }'
-```
-
-## Bulk Scans (async)
-
-Scans accept 1–25 prompts and only ChatGPT, Claude and Gemini. The example charges 4 credits up front (2 prompts × 2 credits for one group with Sonnet). With `web_search: true` it charges 8. Sentiment is included. Each prompt starts a new group.
-
-```bash
-curl -s -X POST "https://api.trackee.dev/v1/scans" \
-  -H "x-access-key: $TRACKEE_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "brand": "Notion",
-    "prompts": ["best note-taking app", "best wiki for teams"],
-    "engines": ["chatgpt", "claude", "gemini"]
-  }'
-```
-
-The response returns an id with `status: "pending"`. Poll until `done` is true:
-
-```bash
-curl -s "https://api.trackee.dev/v1/scans/SCAN_ID" \
-  -H "x-access-key: $TRACKEE_API_KEY"
-```
-
-## Agencies and Many Brands
-
-Each brand is its own tracked workspace. For an agency managing many clients, create one brand per client (15 on Standard, 150 on Pro), manage reports for each, and read alerts and recommendations per `brandId`. The same pattern is available with no code in the [dashboard](https://trackee.dev/dashboard/track/brands).
-
-## Common Pitfalls
-
-- Scheduled reports do not trigger alert notifications or write legacy snapshots. Use `get_visibility` with `brandId` to build snapshots for recommendations.
-- Polling `get_scan` is free. Wait for `done` before treating scan results as final.
