@@ -39,7 +39,7 @@ Three questions map to three calls:
 
 ## Curl Examples
 
-All five engines with default models cost 4 credits if all succeed (2 groups, +1 Sonnet, +1 Grok). Setting `web_search` to true adds 4.
+All five engines with default models cost 3 credits if all succeed (2 groups, +1 Grok). Setting `web_search` to true adds 4.
 
 ```bash
 curl -s -X POST "https://api.trackee.dev/v1/visibility" \
@@ -68,7 +68,7 @@ curl -s -X POST "https://api.trackee.dev/v1/visibility" \
   }'
 ```
 
-The four engines below cost 3 credits with default models (2 groups + 1 for Sonnet).
+The four engines below cost 2 credits with default models (2 groups, Claude Haiku included).
 
 ```bash
 curl -s -X POST "https://api.trackee.dev/v1/prompts/run" \
